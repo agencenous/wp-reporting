@@ -3,7 +3,7 @@
     "description": "Utility for sending log reports in Wordpress themes & plugins",
     "type": "wordpress-package",
     "license": "GPL-3.0-or-later",
-    "version": "1.8.1",
+    "version": "1.8.2",
     "minimum-stability": "dev",
     "authors": [
         {

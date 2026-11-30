@@ -1,5 +1,9 @@
 ## Changelog
 
+### 1.8.2
+
+- Manage WP_Error exception format
+
 ### 1.8.1
 
 - Removes an exit if not in WP context
