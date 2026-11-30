@@ -249,7 +249,8 @@ if(!\class_exists('WPReporting\Reporting')) {
                 return false;
             }
 
-            if($skip_dir_check === false && isset($project['only_in_dir'])){
+            $error_file = '';
+            if(!is_wp_error($exception) && $skip_dir_check === false && isset($project['only_in_dir'])){
                 $error_file = $exception->getFile();
                 // Check if if file is in directory
                 if(!strstr($error_file, $project['only_in_dir'])){
@@ -267,11 +268,14 @@ if(!\class_exists('WPReporting\Reporting')) {
             
             // Get subject
             $prefix = $project['prefix'];
+            $error_message = is_wp_error( $exception ) ? $exception->get_error_message() : $exception->getMessage();
             $subject_prefix = apply_filters('wp-reporting:send:subject_prefix', sprintf('[%s]', $prefix), $exception, $project);
-            $subject = apply_filters('wp-reporting:send:subject', $subject_prefix.' '.$exception->getMessage(), $exception, $project);
-            
+            $subject = apply_filters('wp-reporting:send:subject', $subject_prefix.' '.$error_message, $exception, $project);
+
+            $error_line = is_wp_error( $exception ) ? 0 : $exception->getLine();
+
             // Get message
-            $stack = apply_filters('wp-reporting:send:stack', $exception->getTrace());
+            $stack = apply_filters('wp-reporting:send:stack', is_wp_error( $exception ) ? [] :$exception->getTrace());
             $trace = $trace ? $trace : debug_backtrace();
             // Cleanup first items if it was listened
             if(isset($trace[0]['class']) && $trace[0]['class'] === 'WPReporting\\WP_Reporting'){
@@ -283,7 +287,7 @@ if(!\class_exists('WPReporting\Reporting')) {
 
             if(defined('WP_DEBUG') && WP_DEBUG){
                 if(defined('WP_DEBUG_LOG') && WP_DEBUG_LOG){
-                    $error_location = sprintf('%s:%s', $exception->getFile(), $exception->getLine());
+                    $error_location = is_wp_error( $exception ) ? 'WP_Error' : sprintf('%s:%s', $error_file, $error_line);
                     error_log("[WP-Report]: {$subject}\t{$error_location}".($project['trace_in_logs'] ? "\t".json_encode($stack) : ''));
                 }
             }
@@ -291,7 +295,7 @@ if(!\class_exists('WPReporting\Reporting')) {
                 return false;
             }
 
-            $message = \apply_filters('wp-reporting:send:message', '<h1>'.sprintf('Error in %s', get_option('blogname')).'</h1>'."\n".'<p>'.sprintf('<code>%s</code> in <em>%s</em> at line <strong>%s</strong>.', $exception->getMessage(), $exception->getFile(), $exception->getLine()).'</p>');
+            $message = \apply_filters('wp-reporting:send:message', '<h1>'.sprintf('Error in %s', get_option('blogname')).'</h1>'."\n".'<p>'.sprintf('<code>%s</code> in <em>%s</em> at line <strong>%s</strong>.', $error_message, $error_file, $error_line).'</p>');
             $body = $message;
             $body.=str_replace(ABSPATH, '', $this->wrap_data("Stack", $stack, true));
             
