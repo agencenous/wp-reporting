@@ -37,16 +37,36 @@ if(!class_exists('WPReporting\Settings')) {
             );
         }
 
+        /**
+         * Get a specific option value
+         * 
+         * @param string $option
+         * 
+         * @return mixed
+         */
         public function get_option($option){
             $func = ($this->mu ? 'get_site_option' : 'get_option');
             return $func($option);
         }
 
+        /**
+         * Update a specific option value
+         * 
+         * @param string $option
+         * @param mixed $value
+         * 
+         * @return bool
+         */
         public function update_option($option, $value){
             $func = ($this->mu ? 'update_site_option' : 'update_option');
             return $func($option, $value);
         }
 
+        /**
+         * Get all options, merged with defaults
+         * 
+         * @return array
+         */
         public function Options(){
             if(!$this->options){
                 $this->options = wp_parse_args((array) $this->get_option($this->option_name), $this->defaults);
@@ -54,14 +74,32 @@ if(!class_exists('WPReporting\Settings')) {
             return $this->options;
         }
 
+        /**
+         * Get a specific setting value
+         * 
+         * @param string $setting
+         * @param mixed $default
+         * 
+         * @return mixed
+         */
         public function Get($setting, $default=false){
             return (isset($this->Options()[$setting]) ? $this->Options()[$setting] : $default);
         }
 
+        /**
+         * Display the admin menu for the plugin settings page
+         * 
+         * @return void
+         */
         public function admin_menu() {
             add_submenu_page($this->mu ? 'settings.php' : 'options-general.php', __('Error Report'), __('Error Report'), 'manage_options', 'wp-reporting-settings', array(&$this, 'manage_settings'));
         }
 
+        /**
+         * Initialize the admin settings for the plugin
+         * 
+         * @return void
+         */
         public function admin_init() {
             $categories = WPReporting()->get_categories();
             $displayed_categories = [];
@@ -100,6 +138,11 @@ if(!class_exists('WPReporting\Settings')) {
             }
         }
 
+        /**
+         * Display admin notices for missing settings
+         * 
+         * @return void
+         */
         function notices(){
             if(count($this->not_set_projects)){
                 echo '<div class="notice notice-warning is-dismissible">
@@ -109,6 +152,11 @@ if(!class_exists('WPReporting\Settings')) {
             }
         }
 
+        /**
+         * Update the network settings for the plugin
+         * 
+         * @return void
+         */
         public function update_network_settings(){
             if(!$this->mu){
                 return;
@@ -138,6 +186,11 @@ if(!class_exists('WPReporting\Settings')) {
             exit;
         }
 
+        /**
+         * Display the settings page for the plugin
+         * 
+         * @return void
+         */
         public function manage_settings() {
             ?>
             <style>
@@ -166,10 +219,24 @@ if(!class_exists('WPReporting\Settings')) {
             <?php
         }
 
+        /**
+         * Callback for the settings section
+         * 
+         * @param array $arg
+         * 
+         * @return void
+         */
         public function settings_section_callback($arg) {
 
         }
 
+        /**
+         * Callback for the enable setting field
+         * 
+         * @param array $args
+         * 
+         * @return void
+         */
         public function settings_field_enable_callback($args) {
             $is_set = $this->Get($args['name']);
             ?>
