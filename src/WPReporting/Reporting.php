@@ -163,6 +163,13 @@ if(!\class_exists('WPReporting\Reporting')) {
             return (isset($this->projects[$project_name]) ? $this->projects[$project_name] : null);
         }
         
+        /**
+         * Anonymize an array by removing sensitive data
+         * 
+         * @param array $array
+         * 
+         * @return array
+         */
         private function anonymize(array $array) : array{
             
             foreach($array as $key => $value){
@@ -183,15 +190,34 @@ if(!\class_exists('WPReporting\Reporting')) {
             return $array;  
         }
         
+        /**
+         * Wrap data in a collapsible HTML details element
+         * 
+         * @param string $title
+         * @param array $data
+         * @param bool $open
+         * 
+         * @return string
+         */
         private function wrap_data(string $title, array $data, bool $open=false) : string {
             $data = json_encode($data, JSON_PRETTY_PRINT);
             return "\n\n<details".($open ? " open='open'" : "")."><summary><h2>{$title}</h2></summary>\n<pre>```json\n{$data}\n```</pre></details>\n\n";
         }
         
+        /**
+         * Get server context data
+         * 
+         * @return array
+         */
         private function get_context_server() : array {
             return $_SERVER;
         }
         
+        /**
+         * Get WordPress context data
+         * 
+         * @return array
+         */
         private function get_context_wp() : array {
             if ( ! function_exists( 'update' ) ) {
                 require_once ABSPATH . 'wp-admin/includes/update.php';
@@ -205,6 +231,11 @@ if(!\class_exists('WPReporting\Reporting')) {
             return $data;
         }
         
+        /**
+         * Get input context data (GET and POST)
+         * 
+         * @return array
+         */
         private function get_context_input() : array {
             $data = [
                 'GET' => $this->anonymize($_GET),
@@ -215,6 +246,8 @@ if(!\class_exists('WPReporting\Reporting')) {
 
         /**
          * Get current project
+         * 
+         * @return string|null
          */
         public function get_current_project(){
             return $this->current_project;
@@ -223,7 +256,9 @@ if(!\class_exists('WPReporting\Reporting')) {
         /**
          * Set current project
          * 
-         * @var string $project_name
+         * @param string $project_name
+         * 
+         * @return $this
          */
         public function set_current_project(string $project_name){
             $this->current_project = $project_name;
@@ -334,6 +369,8 @@ if(!\class_exists('WPReporting\Reporting')) {
          * Set error handler to catch errors
          * 
          * @param $level E_WARNING
+         * 
+         * @return void
          */
         public function listen(string $project, $level = E_WARNING){
             $this->set_current_project($project);
@@ -387,6 +424,8 @@ if(!\class_exists('WPReporting\Reporting')) {
 
         /**
          * Get the plugin version
+         * 
+         * @return string
          */
         public function get_version(){
             $composer = json_decode(file_get_contents(__DIR__.'/../../composer.json'));
